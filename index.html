@@ -3,966 +3,523 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>China Maps · PMTiles</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<title>China Maps</title>
+<link rel="stylesheet" href="./maplibre-gl.css">
 <style>
 *{box-sizing:border-box}
 html,body,#map{width:100%;height:100%;margin:0;overflow:hidden}
-body{
-  background:#e8eef3;
-  color:#333;
-  font-family:Arial,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
-}
+body{background:#e8eef3;color:#333;font-family:Arial,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif}
 #map{position:absolute;inset:0;background:#e8eef3}
-
-
-/* —— Loading —— */
-#loading{
-  position:absolute;inset:0;z-index:100;background:#e8eef3;
-  display:flex;align-items:center;justify-content:center;transition:opacity .4s;
-}
+#loading{position:absolute;inset:0;z-index:100;background:#e8eef3;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
 .panel{width:min(420px,calc(100% - 40px));text-align:center}
-.tile{
-  width:48px;height:48px;margin:0 auto 20px;
-  background:linear-gradient(135deg,#fc3f1d,#ff8a00);border-radius:12px;
-}
 .brand{font-size:28px;font-weight:700;color:#222;margin-bottom:6px}
 .subtitle{font-size:13px;color:#888;margin-bottom:28px}
-.status{font-size:14px;color:#444;margin-bottom:12px;line-height:1.5}
+.status{font-size:14px;color:#444;margin-bottom:12px}
 .progress-bg{height:8px;background:#e8eaed;width:100%;border-radius:4px;overflow:hidden}
 .progress{height:100%;width:0;background:#fc3f1d;transition:width .12s linear;border-radius:4px}
-.progress.indeterminate{width:40%;animation:loadingbar 1.1s infinite ease-in-out}
 .progress.done{background:#2e7d32}
-#progress-parts{background:#fc3f1d}
 #progress-idb{background:#fb8c00}
 #progress-ready{background:#1976d2}
-@keyframes loadingbar{0%{transform:translateX(-120%)}100%{transform:translateX(280%)}}
 .prog-block{margin-top:14px;text-align:left}
 .prog-label{display:flex;justify-content:space-between;font-size:12px;color:#333;margin-bottom:6px;font-weight:600}
-.prog-label span:last-child{color:#666;font-variant-numeric:tabular-nums;font-weight:700}
+.prog-label span:last-child{color:#666;font-variant-numeric:tabular-nums}
 .prog-sub{margin-top:4px;font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .details{display:flex;justify-content:space-between;margin-top:14px;color:#999;font-size:12px}
 #percent{color:#fc3f1d;font-size:13px;font-weight:600}
 #error{display:none;color:#d32f2f;font-size:12px;line-height:1.6;margin-top:16px;white-space:pre-wrap;text-align:left}
-#retry{
-  display:none;margin-top:18px;background:#fc3f1d;color:#fff;border:0;
-  padding:12px 22px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;
-}
-
-/* —— Side tools (Yandex style) —— */
-#toolbar{
-  position:absolute;right:16px;top:16px;z-index:15;
-  display:flex;flex-direction:column;gap:8px;
-}
-.tool{
-  width:44px;height:44px;border:0;border-radius:12px;
-  background:#fff;color:#333;cursor:pointer;font-size:18px;line-height:44px;
-  box-shadow:0 2px 10px rgba(0,0,0,.12);padding:0;text-align:center;
-}
-.tool:hover{background:#f5f5f5}
-.tool span{font-size:11px;display:block;line-height:1;margin-top:-4px;color:#666}
-
-#map-info{
-  position:absolute;z-index:10;left:16px;bottom:16px;
-  padding:8px 12px;background:rgba(255,255,255,.92);border-radius:10px;
-  font-size:11px;color:#555;display:none;
-  box-shadow:0 1px 6px rgba(0,0,0,.1);
-}
-#cache-info{
-  position:absolute;left:16px;bottom:52px;z-index:10;
-  background:rgba(255,255,255,.92);padding:8px 12px;border-radius:10px;
-  font-size:11px;color:#666;display:none;line-height:1.7;
-  box-shadow:0 1px 6px rgba(0,0,0,.1);
-}
-
-/* MapLibre controls → white Yandex-like */
+#retry{display:none;margin-top:18px;background:#fc3f1d;color:#fff;border:0;padding:12px 22px;border-radius:8px;cursor:pointer}
+#toolbar{position:absolute;right:16px;top:16px;z-index:15;display:flex;flex-direction:column;gap:8px}
+.tool{width:44px;height:44px;border:0;border-radius:12px;background:#fff;color:#333;cursor:pointer;font-size:18px;box-shadow:0 2px 10px #0002}
+#map-info{position:absolute;z-index:10;left:16px;bottom:16px;padding:8px 12px;background:#ffffffe8;border-radius:10px;font-size:11px;color:#555;display:none;box-shadow:0 1px 6px #0002}
 .maplibregl-ctrl-top-right{top:16px;right:16px}
-.maplibregl-ctrl-group{
-  border-radius:12px!important;overflow:hidden;
-  box-shadow:0 2px 10px rgba(0,0,0,.12)!important;
-  border:0!important;background:#fff!important;
-}
-.maplibregl-ctrl-group button{
-  background-color:#fff!important;width:44px!important;height:44px!important;
-}
+.maplibregl-ctrl-group{border-radius:12px!important;overflow:hidden;box-shadow:0 2px 10px #0002!important;border:0!important;background:#fff!important}
+.maplibregl-ctrl-group button{background:#fff!important;width:44px!important;height:44px!important}
 .maplibregl-ctrl-group button+button{border-top:1px solid #eee!important}
-.maplibregl-ctrl-group button span{filter:none}
-.maplibregl-ctrl-scale{
-  background:rgba(255,255,255,.9)!important;color:#333!important;
-  border-color:#ccc!important;border-radius:4px;
-}
-.maplibregl-ctrl-attrib{background:rgba(255,255,255,.8)!important;border-radius:6px}
-.maplibregl-ctrl-attrib a{color:#666!important}
+.maplibregl-ctrl-scale{background:#ffffffe8!important;color:#333!important;border-color:#ccc!important;border-radius:4px}
+.maplibregl-ctrl-attrib{background:#ffffffcc!important;border-radius:6px}
 </style>
 </head>
 <body>
-
 <div id="map"></div>
-
-
 <div id="loading">
  <div class="panel">
-  <div class="tile"></div>
-  <div class="brand">地图</div>
+  <div class="brand">OpenChinaMap</div>
   <div class="subtitle">China · PMTiles</div>
   <div class="status" id="status">正在初始化...</div>
-
   <div class="prog-block">
    <div class="prog-label"><span>下载分片</span><span id="percent-parts">0/201</span></div>
-   <div class="progress-bg"><div class="progress" id="progress-parts" style="width:0%"></div></div>
+   <div class="progress-bg"><div class="progress" id="progress-parts"></div></div>
    <div class="prog-sub" id="size-parts">等待开始</div>
   </div>
-
   <div class="prog-block">
    <div class="prog-label"><span>写入 IndexedDB</span><span id="percent-idb">0/201</span></div>
-   <div class="progress-bg"><div class="progress" id="progress-idb" style="width:0%"></div></div>
+   <div class="progress-bg"><div class="progress" id="progress-idb"></div></div>
    <div class="prog-sub" id="size-idb">边下边存</div>
   </div>
-
   <div class="prog-block">
    <div class="prog-label"><span>准备地图</span><span id="percent-ready">0%</span></div>
-   <div class="progress-bg"><div class="progress" id="progress-ready" style="width:0%"></div></div>
+   <div class="progress-bg"><div class="progress" id="progress-ready"></div></div>
    <div class="prog-sub" id="size-ready">等待数据</div>
   </div>
-
-  <div class="details">
-   <span id="size">准备加载</span>
-   <span id="percent">WAIT</span>
-  </div>
+  <div class="details"><span id="size">准备加载</span><span id="percent">WAIT</span></div>
   <div id="error"></div>
   <button id="retry" onclick="location.reload()">重新加载</button>
  </div>
 </div>
-
 <div id="map-info">© OpenChinaMap · Shortbread</div>
-
 <div id="toolbar">
  <button class="tool" id="fullscreen" title="全屏">⛶</button>
  <button class="tool" id="clearcache" title="清除缓存">↺</button>
 </div>
-
-<div id="cache-info">
- <div id="cache-state">缓存</div>
- <div id="cache-count">命中：0</div>
- <div id="network-count">网络：0</div>
-</div>
-
-<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/pmtiles@4.3.0/dist/pmtiles.js"></script>
+<script src="./maplibre-gl.js"></script>
+<script src="./pmtiles.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-
-const loading=$('loading');
-const status=$('status');
-const size=$('size');
-const percent=$('percent');
-
-let map=null;
-let cacheHits=0;
-let networkReads=0;
-
-function update(text,detail='',pct=null){
- status.textContent=text;
- if(detail) size.textContent=detail;
- if(pct===null){
-  percent.textContent='…';
- }else{
-  percent.textContent=Math.floor(pct)+'%';
- }
-}
+const loading=$('loading'),status=$('status'),size=$('size'),percent=$('percent');
+const IDB_NAME='openchinamap-pmtiles',IDB_STORE='files',IDB_META='meta';
+const SOURCE_KEY='local-china-shortbread',PART_PREFIX='./data/china-shortbread-1.0.part',PART_COUNT=201;
+const DOWNLOAD_CONCURRENCY=4,DOWNLOAD_RETRIES=2;
+let map=null,dbPromise=null;
 
 function formatBytes(n){
  n=Number(n)||0;
- if(n<1024) return n+' B';
- if(n<1048576) return (n/1024).toFixed(1)+' KB';
- if(n<1073741824) return (n/1048576).toFixed(1)+' MB';
- return (n/1073741824).toFixed(2)+' GB';
+ return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
 }
+
+function update(t,d='',p=null){
+ status.textContent=t;
+ if(d)size.textContent=d;
+ percent.textContent=p===null?'…':Math.floor(p)+'%';
+}
+
+function progress(type,done,total,detail){
+ const bar=$('progress-'+type),lab=$('percent-'+type),sub=$('size-'+type);
+ const p=total?Math.round(done/total*100):0;
+ bar.style.width=p+'%';
+ if(done>=total&&total>0)bar.classList.add('done');
+ lab.textContent=type==='ready'?p+'%':done+'/'+total;
+ if(detail!==undefined)sub.textContent=detail;
+}
+
+function setReady(p,d){progress('ready',p,100,d)}
+function yieldUI(){return new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))}
 
 function fail(e){
  console.error(e);
- status.textContent='地图加载失败';
+ update('地图加载失败','',null);
  percent.textContent='ERR';
- try{
-  setIdbProgress(0,PART_COUNT,String(e&&e.message?e.message:e).slice(0,100));
-  setReadyProgress(0,'失败');
- }catch(_){}
- const err=$('error');
- if(err){
-  err.style.display='block';
-  err.textContent=String(e&&e.message?e.message:e);
- }
- const retry=$('retry');
- if(retry) retry.style.display='block';
+ $('error').style.display='block';
+ $('error').textContent=String(e?.message||e);
+ $('retry').style.display='inline-block';
 }
 
 function closeLoading(){
- if(!loading) return;
  loading.style.opacity='0';
- setTimeout(()=>{ loading.style.display='none'; },400);
+ setTimeout(()=>loading.style.display='none',300);
 }
 
-async function waitForController(){
- if(!navigator.serviceWorker) return;
- if(navigator.serviceWorker.controller) return;
- await new Promise((resolve)=>{
-  const timer=setTimeout(()=>resolve(),1500);
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-   clearTimeout(timer);
-   resolve();
-  },{once:true});
- });
-}
-
-function setPartsProgress(done,total,detail){
- const bar=$('progress-parts');
- const lab=$('percent-parts');
- const sub=$('size-parts');
- const pct=total?Math.round(done/total*100):0;
- if(bar){ bar.style.width=pct+'%'; if(done>=total&&total>0) bar.classList.add('done'); }
- if(lab) lab.textContent=done+'/'+total;
- if(sub&&detail!=null) sub.textContent=detail;
-}
-
-function setIdbProgress(done,total,detail){
- const bar=$('progress-idb');
- const lab=$('percent-idb');
- const sub=$('size-idb');
- const pct=total?Math.round(done/total*100):0;
- if(bar){ bar.style.width=pct+'%'; if(done>=total&&total>0) bar.classList.add('done'); }
- if(lab) lab.textContent=done+'/'+total;
- if(sub&&detail!=null) sub.textContent=detail;
-}
-
-function setReadyProgress(pct,detail){
- const bar=$('progress-ready');
- const lab=$('percent-ready');
- const sub=$('size-ready');
- if(bar){ bar.style.width=Math.max(0,Math.min(100,pct))+'%'; if(pct>=100) bar.classList.add('done'); }
- if(lab) lab.textContent=Math.floor(pct)+'%';
- if(sub&&detail!=null) sub.textContent=detail;
-}
-
-function yieldUI(){
- return new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-}
-
-const IDB_NAME='openchinamap-pmtiles';
-const IDB_STORE='files';
-const IDB_META='meta';
-const SOURCE_KEY='local-china-shortbread';
-const PART_PREFIX='./data/china-shortbread-1.0.part';
-const PART_COUNT=201;
-
-function partKey(i){ return 'part-'+String(i).padStart(3,'0'); }
-function partUrl(i){ return PART_PREFIX+String(i).padStart(3,'0'); }
+function partKey(i){return 'part-'+String(i).padStart(3,'0')}
+function partUrl(i){return PART_PREFIX+String(i).padStart(3,'0')}
 
 function openIDB(){
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(IDB_NAME,2);
-  req.onupgradeneeded=()=>{
-   const db=req.result;
-   if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-  };
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error||new Error('IndexedDB 打开失败'));
- });
+ if(!dbPromise){
+  dbPromise=new Promise((resolve,reject)=>{
+   const req=indexedDB.open(IDB_NAME,2);
+   req.onupgradeneeded=()=>{
+    if(!req.result.objectStoreNames.contains(IDB_STORE))req.result.createObjectStore(IDB_STORE);
+   };
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error);
+  });
+ }
+ return dbPromise;
 }
 
-function idbReq(req){
+async function idbGet(key){
+ const db=await openIDB();
  return new Promise((resolve,reject)=>{
+  const req=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(key);
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error);
  });
 }
 
-async function idbGet(key){
+async function idbGetMany(keys){
  const db=await openIDB();
- return idbReq(db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(key));
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(IDB_STORE,'readonly');
+  const store=tx.objectStore(IDB_STORE);
+  const results=new Array(keys.length);
+  let remaining=keys.length;
+  if(!remaining){resolve(results);return}
+  keys.forEach((key,i)=>{
+   const req=store.get(key);
+   req.onsuccess=()=>{
+    results[i]=req.result;
+    if(--remaining===0)resolve(results);
+   };
+   req.onerror=()=>reject(req.error);
+  });
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error||new Error('IndexedDB 读取事务中断'));
+ });
 }
 
 async function idbPut(key,value){
  const db=await openIDB();
- const tx=db.transaction(IDB_STORE,'readwrite');
- tx.objectStore(IDB_STORE).put(value,key);
  return new Promise((resolve,reject)=>{
-  tx.oncomplete=()=>resolve();
+  const tx=db.transaction(IDB_STORE,'readwrite');
+  tx.objectStore(IDB_STORE).put(value,key);
+  tx.oncomplete=resolve;
   tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error||new Error('IndexedDB 写入中断'));
  });
 }
 
 async function idbClearAll(){
  const db=await openIDB();
- const tx=db.transaction(IDB_STORE,'readwrite');
- tx.objectStore(IDB_STORE).clear();
  return new Promise((resolve,reject)=>{
-  tx.oncomplete=()=>resolve();
+  const tx=db.transaction(IDB_STORE,'readwrite');
+  tx.objectStore(IDB_STORE).clear();
+  tx.oncomplete=resolve;
   tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error||new Error('IndexedDB 清除中断'));
  });
 }
 
-/** 从已存分片按全局 offset 切片（边下边存后的读路径） */
 class MultiPartSource{
- constructor(partBlobs,partSizes,key){
-  this.parts=partBlobs; // Array<Blob>
-  this.sizes=partSizes;
+ constructor(parts,sizes,key){
+  this.parts=parts;
+  this.sizes=sizes;
   this.key=key;
-  this.offsets=[];
-  let o=0;
-  for(const s of partSizes){ this.offsets.push(o); o+=s; }
-  this.totalSize=o;
+  this.offsets=new Float64Array(sizes.length);
+  let n=0;
+  for(let i=0;i<sizes.length;i++){
+   this.offsets[i]=n;
+   n+=sizes[i];
+  }
+  this.totalSize=n;
  }
- getKey(){ return this.key; }
+ getKey(){return this.key}
  async getBytes(offset,length){
   const end=Math.min(offset+length,this.totalSize);
-  if(offset>=end) return {data:new ArrayBuffer(0)};
-  const pieces=[];
-  let left=offset;
-  let need=end-offset;
-  for(let i=0;i<this.parts.length && need>0;i++){
-   const ps=this.sizes[i];
-   const po=this.offsets[i];
-   const pe=po+ps;
-   if(left>=pe || end<=po) continue;
-   const localStart=Math.max(0,left-po);
-   const localEnd=Math.min(ps,end-po);
-   const slice=this.parts[i].slice(localStart,localEnd);
-   pieces.push(await slice.arrayBuffer());
-   const got=localEnd-localStart;
-   left+=got;
-   need-=got;
+  if(offset>=end)return {data:new ArrayBuffer(0)};
+  let lo=0,hi=this.offsets.length-1;
+  while(lo<hi){
+   const mid=(lo+hi+1)>>1;
+   if(this.offsets[mid]<=offset)lo=mid;
+   else hi=mid-1;
   }
-  if(pieces.length===1) return {data:pieces[0]};
+  const pieces=[];
+  let pos=offset;
+  for(let i=lo;i<this.parts.length&&pos<end;i++){
+   const start=this.offsets[i],stop=start+this.sizes[i];
+   if(pos>=stop)continue;
+   const a=Math.max(0,pos-start),b=Math.min(this.sizes[i],end-start);
+   if(b>a)pieces.push(await this.parts[i].slice(a,b).arrayBuffer());
+   pos=start+b;
+  }
+  if(pieces.length===1)return {data:pieces[0]};
   const total=pieces.reduce((n,b)=>n+b.byteLength,0);
   const out=new Uint8Array(total);
-  let pos=0;
-  for(const b of pieces){ out.set(new Uint8Array(b),pos); pos+=b.byteLength; }
+  let p=0;
+  for(const b of pieces){out.set(new Uint8Array(b),p);p+=b.byteLength}
   return {data:out.buffer};
  }
 }
 
-async function loadPartsIntoIdbStreaming(){
- // 返回 {parts:Blob[], sizes:number[], total}
- const parts=new Array(PART_COUNT);
- const sizes=new Array(PART_COUNT).fill(0);
- let downloaded=0;
- let saved=0;
- let totalBytes=0;
-
- setPartsProgress(0,PART_COUNT,'开始下载…');
- setIdbProgress(0,PART_COUNT,'边下边存');
- setReadyProgress(0,'组装中');
-
- // 先检查已有分片（支持断点续传）
- update('检查已缓存分片…','IndexedDB');
- for(let i=1;i<=PART_COUNT;i++){
-  try{
-   const existing=await idbGet(partKey(i));
-   if(existing && (existing.size||existing.byteLength)>0){
-    const blob=(existing instanceof Blob)?existing:new Blob([existing]);
-    parts[i-1]=blob;
-    sizes[i-1]=blob.size;
-    downloaded++;
-    saved++;
-    totalBytes+=blob.size;
-   }
-  }catch(e){}
-  if(i%10===0) await yieldUI();
+async function readStream(res,onProgress){
+ if(!res.body?.getReader){
+  const b=await res.arrayBuffer();
+  onProgress?.(b.byteLength);
+  return b;
  }
- setPartsProgress(downloaded,PART_COUNT,'已有缓存 '+downloaded+' 个');
- setIdbProgress(saved,PART_COUNT,'已写入 '+saved+' 个');
- await yieldUI();
-
- for(let i=1;i<=PART_COUNT;i++){
-  if(parts[i-1]){
-   setPartsProgress(downloaded,PART_COUNT,'跳过已缓存 part'+String(i).padStart(3,'0'));
-   setIdbProgress(saved,PART_COUNT,'已存 '+formatBytes(totalBytes));
-   setReadyProgress(Math.round(i/PART_COUNT*90),'分片 '+i+'/'+PART_COUNT);
-   continue;
-  }
-
-  const name=partUrl(i).replace('./','');
-  update('下载并保存分片 '+i+'/'+PART_COUNT,name,Math.round(i/PART_COUNT*90));
-  setPartsProgress(downloaded,PART_COUNT,'下载中 '+name);
-  await yieldUI();
-
-  let res;
-  try{
-   res=await fetch(new URL(partUrl(i),location.href).href,{cache:'force-cache'});
-  }catch(err){
-   throw new Error('网络错误 '+name+': '+(err&&err.message?err.message:err));
-  }
-  if(!res.ok) throw new Error('HTTP '+res.status+' '+name);
-
-  const buf=await res.arrayBuffer();
-  if(!buf.byteLength) throw new Error('空文件 '+name);
-  const blob=new Blob([buf],{type:'application/octet-stream'});
-  parts[i-1]=blob;
-  sizes[i-1]=blob.size;
-  downloaded++;
-  totalBytes+=blob.size;
-  setPartsProgress(downloaded,PART_COUNT,'已下载 '+formatBytes(totalBytes)+' · '+name);
-  await yieldUI();
-
-  // 立即写入 IndexedDB（边下边存）
-  setIdbProgress(saved,PART_COUNT,'正在写入 '+partKey(i));
-  try{
-   await idbPut(partKey(i),blob);
-   saved++;
-   setIdbProgress(saved,PART_COUNT,'已写入 '+saved+'/'+PART_COUNT+' · '+formatBytes(totalBytes));
-  }catch(e){
-   console.warn('分片写入 IDB 失败',i,e);
-   setIdbProgress(saved,PART_COUNT,'写入失败 part'+i+'（内存仍可用）');
-  }
-  setReadyProgress(Math.round(i/PART_COUNT*90),'分片 '+i+'/'+PART_COUNT);
-  await yieldUI();
+ const reader=res.body.getReader(),chunks=[];
+ let total=0;
+ while(true){
+  const {done,value}=await reader.read();
+  if(done)break;
+  chunks.push(value);
+  total+=value.byteLength;
+  onProgress?.(total);
  }
-
- // 写 meta
- try{
-  await idbPut(IDB_META,{partCount:PART_COUNT,sizes,totalSize:totalBytes,ts:Date.now()});
- }catch(e){ console.warn(e); }
-
- setPartsProgress(PART_COUNT,PART_COUNT,'下载完成 · '+formatBytes(totalBytes));
- setIdbProgress(saved,PART_COUNT,saved>=PART_COUNT?('全部写入 · '+formatBytes(totalBytes)):('已写 '+saved+'/'+PART_COUNT));
- setReadyProgress(95,'构建数据源…');
- return {parts,sizes,total:totalBytes};
+ const out=new Uint8Array(total);
+ let p=0;
+ for(const c of chunks){out.set(c,p);p+=c.byteLength}
+ return out.buffer;
 }
 
-async function loadPmtilesSource(){
- setPartsProgress(0,PART_COUNT,'…');
- setIdbProgress(0,PART_COUNT,'…');
- setReadyProgress(0,'检查缓存');
-
- // 若 meta + 全部分片齐全，直接内存装配引用
- const meta=await idbGet(IDB_META).catch(()=>null);
- if(meta && meta.partCount===PART_COUNT && meta.sizes && meta.sizes.length===PART_COUNT){
-  const parts=[];
-  let ok=true;
-  for(let i=1;i<=PART_COUNT;i++){
-   const b=await idbGet(partKey(i));
-   if(!b){ ok=false; break; }
-   parts.push(b instanceof Blob ? b : new Blob([b]));
-   if(i%20===0){
-    setReadyProgress(Math.round(i/PART_COUNT*40),'读取缓存 '+i+'/'+PART_COUNT);
-    await yieldUI();
+async function fetchPart(i,onProgress){
+ const name=partUrl(i).replace('./','');
+ let lastError;
+ for(let attempt=0;attempt<=DOWNLOAD_RETRIES;attempt++){
+  try{
+   const res=await fetch(new URL(partUrl(i),location.href).href,{cache:'force-cache'});
+   if(!res.ok)throw new Error('HTTP '+res.status+' '+name);
+   const buf=await readStream(res,onProgress);
+   if(!buf.byteLength)throw new Error('空文件 '+name);
+   return new Blob([buf],{type:'application/octet-stream'});
+  }catch(e){
+   lastError=e;
+   if(attempt<DOWNLOAD_RETRIES){
+    await new Promise(r=>setTimeout(r,500*(attempt+1)));
    }
   }
-  if(ok && parts.length===PART_COUNT){
-   setPartsProgress(PART_COUNT,PART_COUNT,'全部来自缓存');
-   setIdbProgress(PART_COUNT,PART_COUNT,'无需重新写入');
-   setReadyProgress(90,'缓存就绪');
-   update('已从 IndexedDB 加载',formatBytes(meta.totalSize||0),50);
-   return new MultiPartSource(parts,meta.sizes,SOURCE_KEY);
+ }
+ throw lastError||new Error('下载失败 '+name);
+}
+
+async function loadParts(){
+ const parts=new Array(PART_COUNT),sizes=new Array(PART_COUNT).fill(0);
+ let done=0,saved=0,total=0;
+ progress('parts',0,PART_COUNT,'检查缓存');
+ progress('idb',0,PART_COUNT,'检查缓存');
+ setReady(0,'检查缓存');
+ update('检查已缓存分片…','IndexedDB');
+
+ const keys=Array.from({length:PART_COUNT},(_,i)=>partKey(i+1));
+ let cached=[];
+ try{
+  cached=await idbGetMany(keys);
+ }catch(e){
+  console.warn('IndexedDB 批量读取失败',e);
+  cached=new Array(PART_COUNT);
+ }
+
+ for(let i=0;i<PART_COUNT;i++){
+  const b=cached[i];
+  if(b&&(b.size||b.byteLength)>0){
+   parts[i]=b instanceof Blob?b:new Blob([b]);
+   sizes[i]=parts[i].size;
+   done++;
+   saved++;
+   total+=sizes[i];
   }
  }
 
- update('边下边存分片…','part001–part'+String(PART_COUNT).padStart(3,'0'));
- const {parts,sizes,total}=await loadPartsIntoIdbStreaming();
- setReadyProgress(98,'数据源就绪 · '+formatBytes(total));
+ progress('parts',done,PART_COUNT,'已有缓存 '+done+' 个 · '+formatBytes(total));
+ progress('idb',saved,PART_COUNT,'已存 '+saved+' 个');
+ await yieldUI();
+
+ let next=1;
+ let downloadedNow=0;
+ let activeBytes=new Map();
+ let completedBytes=0;
+ let writeCount=0;
+ let lastStatus='';
+
+ function updateDownloadProgress(){
+  let active=0;
+  for(const n of activeBytes.values())active+=n;
+  const current=completedBytes+active;
+  const detail='下载中 · '+formatBytes(current)+' · 已完成 '+done+'/'+PART_COUNT;
+  progress('parts',done,PART_COUNT,detail);
+  update('正在并发下载分片',formatBytes(total+active),Math.round(done/PART_COUNT*90));
+ }
+
+ async function worker(){
+  while(true){
+   const i=next++;
+   if(i>PART_COUNT)return;
+   if(parts[i-1])continue;
+
+   const name=partUrl(i).replace('./','');
+   activeBytes.set(i,0);
+   updateDownloadProgress();
+
+   const blob=await fetchPart(i,n=>{
+    activeBytes.set(i,n);
+    updateDownloadProgress();
+   });
+
+   parts[i-1]=blob;
+   sizes[i-1]=blob.size;
+   activeBytes.delete(i);
+   completedBytes+=blob.size;
+   done++;
+   total+=blob.size;
+   downloadedNow+=blob.size;
+
+   progress('parts',done,PART_COUNT,'已下载 '+formatBytes(downloadedNow)+' · 总计 '+formatBytes(total));
+
+   try{
+    await idbPut(partKey(i),blob);
+    saved++;
+    writeCount++;
+    progress('idb',saved,PART_COUNT,'已写入 '+saved+'/'+PART_COUNT+' · '+formatBytes(total));
+   }catch(e){
+    console.warn('IndexedDB 写入失败',i,e);
+   }
+
+   setReady(Math.round(done/PART_COUNT*90),'分片 '+done+'/'+PART_COUNT);
+   await yieldUI();
+  }
+ }
+
+ await Promise.all(
+  Array.from({length:Math.min(DOWNLOAD_CONCURRENCY,PART_COUNT)},()=>worker())
+ );
+
+ await idbPut(IDB_META,{
+  partCount:PART_COUNT,
+  sizes,
+  totalSize:total,
+  ts:Date.now()
+ }).catch(()=>{});
+
+ progress('parts',PART_COUNT,PART_COUNT,'下载完成 · '+formatBytes(total));
+ progress('idb',saved,PART_COUNT,'已写入 '+saved+'/'+PART_COUNT);
+ setReady(95,'构建数据源');
+
  return new MultiPartSource(parts,sizes,SOURCE_KEY);
 }
 
-/** Official Shortbread schema layer names + dark style */
-function buildStyle(sourceId){
- const S=sourceId;
- // 只显示中文名（不回退到英文）
- const nameZh=['coalesce',
-  ['get','name_zh'],
-  ['get','name:zh'],
-  ['get','name_zh-Hans'],
-  ['get','name:zh-Hans'],
-  ['get','name']
- ];
+async function loadPmtilesSource(){
+ const meta=await idbGet(IDB_META).catch(()=>null);
+ if(meta?.partCount===PART_COUNT&&meta.sizes?.length===PART_COUNT){
+  const keys=Array.from({length:PART_COUNT},(_,i)=>partKey(i+1));
+  let cached=[];
+  try{
+   cached=await idbGetMany(keys);
+  }catch(e){
+   console.warn('IndexedDB 缓存读取失败',e);
+  }
+
+  if(cached.length===PART_COUNT&&cached.every(Boolean)){
+   const parts=cached.map(b=>b instanceof Blob?b:new Blob([b]));
+   const sizes=parts.map(b=>b.size);
+   const valid=sizes.every((n,i)=>n===meta.sizes[i]&&n>0);
+
+   if(valid){
+    progress('parts',PART_COUNT,PART_COUNT,'全部来自缓存');
+    progress('idb',PART_COUNT,PART_COUNT,'无需重新写入');
+    setReady(90,'缓存就绪');
+    update('已从 IndexedDB 加载',formatBytes(meta.totalSize),50);
+    return new MultiPartSource(parts,meta.sizes,SOURCE_KEY);
+   }
+  }
+ }
+ return loadParts();
+}
+
+function buildStyle(S){
+ const name=['coalesce',['get','name_zh'],['get','name:zh'],['get','name_zh-Hans'],['get','name:zh-Hans'],['get','name']];
+ const lineWidth=(stops)=>['interpolate',['linear'],['zoom'],...stops];
+ const text=(id,layer,min,max,size,filter,color='#445',halo='#fff')=>({
+  id,type:'symbol',source:S,'source-layer':layer,minzoom:min,maxzoom:max,filter,
+  layout:{'text-field':name,'text-font':['Open Sans Regular'],'text-size':size,'text-max-width':8,'text-padding':3,'text-optional':true},
+  paint:{'text-color':color,'text-halo-color':halo,'text-halo-width':1.5}
+ });
  return {
   version:8,
-  name:'China Shortbread Dark',
-  // 本地 glyphs（拉丁基础字符）；CJK 汉字由 localIdeographFontFamily 用系统字体生成
-  glyphs: new URL('./fonts/', location.href).href + '{fontstack}/{range}.pbf',
-  sources:{
-   [S]:{
-    type:'vector',
-    url:'pmtiles://'+SOURCE_KEY,
-    attribution:'© OpenChinaMap contributors · Shortbread'
-   }
-  },
+  name:'China Shortbread',
+  glyphs:new URL('./fonts/',location.href).href+'{fontstack}/{range}.pbf',
+  sources:{[S]:{type:'vector',url:'pmtiles://'+SOURCE_KEY,attribution:'© OpenChinaMap contributors · Shortbread'}},
   layers:[
    {id:'background',type:'background',paint:{'background-color':'#e8eef3'}},
-
-   // —— Water ——
-   {id:'ocean',type:'fill',source:S,'source-layer':'ocean',
-    paint:{'fill-color':'#a8d4f0'}},
-   {id:'water-polygons',type:'fill',source:S,'source-layer':'water_polygons',
-    paint:{'fill-color':'#9ecceb'}},
-   {id:'water-lines',type:'line',source:S,'source-layer':'water_lines',
-    paint:{
-     'line-color':'#6bb0d6',
-     'line-width':['interpolate',['linear'],['zoom'],4,.3,10,1.2,14,2]
-    }},
-
-   // —— Land ——
-   {id:'land',type:'fill',source:S,'source-layer':'land',
-    paint:{
-     'fill-color':[
-      'match',['get','kind'],
-      'forest','#c5e0b4',
-      'grass','#d4ecc0',
-      'farmland','#e8efc8',
-      'residential','#f0ebe3',
-      'industrial','#e4e0dc',
-      'commercial','#efe8e0',
-      'park','#c8e6b8',
-      'orchard','#d2e8b8',
-      'meadow','#d8ecc8',
-      '#f2efe8'
-     ],
-     'fill-opacity':1
-    }},
-   {id:'sites',type:'fill',source:S,'source-layer':'sites',
-    minzoom:12,
-    paint:{'fill-color':'#d2e8c0','fill-opacity':0.7}},
-
-   // —— Buildings ——
-   {id:'buildings',type:'fill',source:S,'source-layer':'buildings',
-    minzoom:12,
-    paint:{
-     'fill-color':'#dcd6ce',
-     'fill-opacity':['interpolate',['linear'],['zoom'],12,0.5,16,0.9],
-     'fill-outline-color':'#c4bdb4'
-    }},
-
-   // —— Streets (includes railways via kind/rail) ——
-   {id:'streets-casing',type:'line',source:S,'source-layer':'streets',
-    filter:['!=',['get','rail'],true],
-    paint:{
-     'line-color':'#d0c8bc',
-     'line-width':['interpolate',['linear'],['zoom'],
-      6,0.8,10,2.5,14,7,16,14]
-    }},
-   {id:'streets',type:'line',source:S,'source-layer':'streets',
-    filter:['!=',['get','rail'],true],
-    paint:{
-     'line-color':[
-      'match',['get','kind'],
-      'motorway','#f6c945',
-      'motorway_link','#f6c945',
-      'trunk','#f6d56a',
-      'trunk_link','#f6d56a',
-      'primary','#f8e08a',
-      'primary_link','#f8e08a',
-      'secondary','#ffffff',
-      'tertiary','#ffffff',
-      '#ffffff'
-     ],
-     'line-width':['interpolate',['linear'],['zoom'],
-      6,0.5,10,1.4,14,4,16,9]
-    }},
-   {id:'railways',type:'line',source:S,'source-layer':'streets',
-    filter:['==',['get','rail'],true],
-    minzoom:8,
-    paint:{
-     'line-color':'#9aa3ab',
-     'line-width':['interpolate',['linear'],['zoom'],8,0.4,14,1.2],
-     'line-dasharray':[2,2]
-    }},
-   {id:'street-polygons',type:'fill',source:S,'source-layer':'street_polygons',
-    minzoom:14,
-    paint:{'fill-color':'#ffffff','fill-opacity':0.85}},
-
-   // —— Boundaries ——
-   {id:'boundaries-country',type:'line',source:S,'source-layer':'boundaries',
-    filter:['any',['==',['get','admin_level'],2],['==',['get','admin_level'],'2']],
-    paint:{
-     'line-color':'#b8956c',
-     'line-width':['interpolate',['linear'],['zoom'],3,1.2,6,2,10,2.5]
-    }},
-   {id:'boundaries-province',type:'line',source:S,'source-layer':'boundaries',
-    filter:['any',['==',['get','admin_level'],4],['==',['get','admin_level'],'4']],
-    paint:{
-     'line-color':'#a09080',
-     'line-width':['interpolate',['linear'],['zoom'],4,0.6,8,1.2,12,1.8],
-     'line-dasharray':[2,1]
-    }},
-   {id:'boundaries-other',type:'line',source:S,'source-layer':'boundaries',
-    filter:['all',
-     ['!',['any',['==',['get','admin_level'],2],['==',['get','admin_level'],'2']]],
-     ['!',['any',['==',['get','admin_level'],4],['==',['get','admin_level'],'4']]]
-    ],
-    minzoom:6,
-    paint:{
-     'line-color':'#b0a8a0',
-     'line-width':['interpolate',['linear'],['zoom'],6,0.3,10,0.7,14,1],
-     'line-dasharray':[3,2]
-    }},
-
-   // —— 行政区划注记（省 / 市 / 区县 样式不同，仅中文）——
-   // 省级（boundary_labels admin_level=4，或 place 中的省会）
-   {id:'label-province',type:'symbol',source:S,'source-layer':'boundary_labels',
-    minzoom:3,maxzoom:9,
-    filter:['any',['==',['get','admin_level'],4],['==',['get','admin_level'],'4']],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],3,12,6,16,8,18],
-     'text-letter-spacing':0.05,
-     'text-transform':'none',
-     'text-max-width':8,
-     'text-padding':4,
-     'text-optional':true,
-     'symbol-sort-key':['get','admin_level']
-    },
-    paint:{
-     'text-color':'#5c4030',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':2
-    }},
-   // 地级市一级边界注记 admin_level=5/6
-   {id:'label-prefecture',type:'symbol',source:S,'source-layer':'boundary_labels',
-    minzoom:6,maxzoom:11,
-    filter:['any',['in',['get','admin_level'],['literal',[5,6]]],['in',['get','admin_level'],['literal',['5','6']]]],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],6,11,9,14,11,15],
-     'text-max-width':8,
-     'text-padding':3,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#3d4a55',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':1.6
-    }},
-   // 区县 admin_level=7/8
-   {id:'label-county',type:'symbol',source:S,'source-layer':'boundary_labels',
-    minzoom:8,maxzoom:13,
-    filter:['any',['in',['get','admin_level'],['literal',[7,8]]],['in',['get','admin_level'],['literal',['7','8']]]],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],8,10,11,12,13,13],
-     'text-max-width':7,
-     'text-padding':2,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#4a5560',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':1.3
-    }},
-
-   // —— 居民地点（place_labels：按 kind 区分）——
-   // 首都 / 省会
-   {id:'place-capital',type:'symbol',source:S,'source-layer':'place_labels',
-    minzoom:3,
-    filter:['in',['get','kind'],['literal',['capital','state_capital']]],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],3,13,6,17,10,20],
-     'text-max-width':8,
-     'text-padding':4,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#c45c12',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':2.2
-    }},
-   // 地级市 city
-   {id:'place-city',type:'symbol',source:S,'source-layer':'place_labels',
-    minzoom:5,
-    filter:['==',['get','kind'],'city'],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],5,11,8,14,12,16],
-     'text-max-width':8,
-     'text-padding':3,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#222',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':1.8
-    }},
-   // 县城 / 镇 town
-   {id:'place-town',type:'symbol',source:S,'source-layer':'place_labels',
-    minzoom:8,
-    filter:['==',['get','kind'],'town'],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],8,10,11,12,14,13],
-     'text-max-width':7,
-     'text-padding':2,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#445',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':1.4
-    }},
-   // 乡村 village / hamlet
-   {id:'place-village',type:'symbol',source:S,'source-layer':'place_labels',
-    minzoom:11,
-    filter:['in',['get','kind'],['literal',['village','hamlet','suburb','quarter','neighbourhood']]],
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],11,9,14,11,16,12],
-     'text-max-width':6,
-     'text-padding':1,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#667',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':1.1
-    }},
-
-   // 道路名（中文）
-   {id:'street-labels',type:'symbol',source:S,'source-layer':'street_labels',
-    minzoom:13,
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':['interpolate',['linear'],['zoom'],13,10,16,12],
-     'symbol-placement':'line',
-     'text-max-angle':30,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#556',
-     'text-halo-color':'#ffffff',
-     'text-halo-width':1.1
-    }},
-   // 水体名
-   {id:'water-polygons-labels',type:'symbol',source:S,'source-layer':'water_polygons_labels',
-    minzoom:8,
-    layout:{
-     'text-field':nameZh,
-     'text-font':['Open Sans Regular'],
-     'text-size':11,
-     'text-optional':true
-    },
-    paint:{
-     'text-color':'#2a7a9e',
-     'text-halo-color':'#e8f4fc',
-     'text-halo-width':1
-    }},
-   {id:'pois',type:'circle',source:S,'source-layer':'pois',
-    minzoom:14,
-    paint:{
-     'circle-radius':2.5,
-     'circle-color':'#e8a020',
-     'circle-stroke-color':'#111',
-     'circle-stroke-width':0.4
-    }}
+   {id:'ocean',type:'fill',source:S,'source-layer':'ocean',paint:{'fill-color':'#a8d4f0'}},
+   {id:'water-polygons',type:'fill',source:S,'source-layer':'water_polygons',paint:{'fill-color':'#9ecceb'}},
+   {id:'water-lines',type:'line',source:S,'source-layer':'water_lines',paint:{'line-color':'#6bb0d6','line-width':lineWidth([4,.3,10,1.2,14,2])}},
+   {id:'land',type:'fill',source:S,'source-layer':'land',paint:{'fill-color':['match',['get','kind'],'forest','#c5e0b4','grass','#d4ecc0','farmland','#e8efc8','residential','#f0ebe3','industrial','#e4e0dc','commercial','#efe8e0','park','#c8e6b8','orchard','#d2e8b8','meadow','#d8ecc8','#f2efe8']}},
+   {id:'sites',type:'fill',source:S,'source-layer':'sites',minzoom:12,paint:{'fill-color':'#d2e8c0','fill-opacity':.7}},
+   {id:'buildings',type:'fill',source:S,'source-layer':'buildings',minzoom:12,paint:{'fill-color':'#dcd6ce','fill-opacity':lineWidth([12,.5,16,.9]),'fill-outline-color':'#c4bdb4'}},
+   {id:'streets-casing',type:'line',source:S,'source-layer':'streets',filter:['!=',['get','rail'],true],paint:{'line-color':'#d0c8bc','line-width':lineWidth([6,.8,10,2.5,14,7,16,14])}},
+   {id:'streets',type:'line',source:S,'source-layer':'streets',filter:['!=',['get','rail'],true],paint:{'line-color':['match',['get','kind'],'motorway','#f6c945','motorway_link','#f6c945','trunk','#f6d56a','trunk_link','#f6d56a','primary','#f8e08a','primary_link','#f8e08a','secondary','#fff','tertiary','#fff','#fff'],'line-width':lineWidth([6,.5,10,1.4,14,4,16,9])}},
+   {id:'railways',type:'line',source:S,'source-layer':'streets',filter:['==',['get','rail'],true],minzoom:8,paint:{'line-color':'#9aa3ab','line-width':lineWidth([8,.4,14,1.2]),'line-dasharray':[2,2]}},
+   {id:'street-polygons',type:'fill',source:S,'source-layer':'street_polygons',minzoom:14,paint:{'fill-color':'#fff','fill-opacity':.85}},
+   {id:'boundaries-country',type:'line',source:S,'source-layer':'boundaries',filter:['any',['==',['get','admin_level'],2],['==',['get','admin_level'],'2']],paint:{'line-color':'#b8956c','line-width':lineWidth([3,1.2,6,2,10,2.5])}},
+   {id:'boundaries-province',type:'line',source:S,'source-layer':'boundaries',filter:['any',['==',['get','admin_level'],4],['==',['get','admin_level'],'4']],paint:{'line-color':'#a09080','line-width':lineWidth([4,.6,8,1.2,12,1.8]),'line-dasharray':[2,1]}},
+   {id:'boundaries-other',type:'line',source:S,'source-layer':'boundaries',filter:['all',['!',['any',['==',['get','admin_level'],2],['==',['get','admin_level'],'2']]],['!',['any',['==',['get','admin_level'],4],['==',['get','admin_level'],'4']]]],minzoom:6,paint:{'line-color':'#b0a8a0','line-width':lineWidth([6,.3,10,.7,14,1]),'line-dasharray':[3,2]}},
+   text('label-province','boundary_labels',3,9,lineWidth([3,12,6,16,8,18]),['any',['==',['get','admin_level'],4],['==',['get','admin_level'],'4']],'#5c4030'),
+   text('label-prefecture','boundary_labels',6,11,lineWidth([6,11,9,14,11,15]),['any',['in',['get','admin_level'],['literal',[5,6]]],['in',['get','admin_level'],['literal',['5','6']]]]),
+   text('label-county','boundary_labels',8,13,lineWidth([8,10,11,12,13,13]),['any',['in',['get','admin_level'],['literal',[7,8]]],['in',['get','admin_level'],['literal',['7','8']]]]),
+   text('place-capital','place_labels',3,undefined,lineWidth([3,13,6,17,10,20]),['in',['get','kind'],['literal',['capital','state_capital']]],'#c45c12'),
+   text('place-city','place_labels',5,undefined,lineWidth([5,11,8,14,12,16]),['==',['get','kind'],'city'],'#222'),
+   text('place-town','place_labels',8,undefined,lineWidth([8,10,11,12,14,13]),['==',['get','kind'],'town']),
+   text('place-village','place_labels',11,undefined,lineWidth([11,9,14,11,16,12]),['in',['get','kind'],['literal',['village','hamlet','suburb','quarter','neighbourhood']]],'#667'),
+   {id:'street-labels',type:'symbol',source:S,'source-layer':'street_labels',minzoom:13,layout:{'text-field':name,'text-font':['Open Sans Regular'],'text-size':lineWidth([13,10,16,12]),'symbol-placement':'line','text-max-angle':30,'text-optional':true},paint:{'text-color':'#556','text-halo-color':'#fff','text-halo-width':1.1}},
+   {id:'water-polygons-labels',type:'symbol',source:S,'source-layer':'water_polygons_labels',minzoom:8,layout:{'text-field':name,'text-font':['Open Sans Regular'],'text-size':11,'text-optional':true},paint:{'text-color':'#2a7a9e','text-halo-color':'#e8f4fc','text-halo-width':1}},
+   {id:'pois',type:'circle',source:S,'source-layer':'pois',minzoom:14,paint:{'circle-radius':2.5,'circle-color':'#e8a020','circle-stroke-color':'#111','circle-stroke-width':.4}}
   ]
  };
 }
 
 async function init(){
  try{
-  update('正在检查浏览器环境...','Service Worker / HTTPS');
-
-  if(!window.isSecureContext){
-   throw new Error('请使用 HTTPS 或 localhost 打开网页（需要安全上下文）。');
-  }
-
+  update('正在检查浏览器环境...','HTTPS');
+  if(!window.isSecureContext)throw new Error('请使用 HTTPS 或 localhost 打开网页');
   if(navigator.serviceWorker){
    try{
     await navigator.serviceWorker.register('./sw.js');
     await navigator.serviceWorker.ready;
-    await waitForController();
-
-    let persisted=false;
-    try{persisted=await navigator.storage.persist()}catch(e){}
-
-    $('cache-info').style.display='block';
-    $('cache-state').textContent=persisted?'持久存储已授权':'浏览器缓存已启用';
-
-    navigator.serviceWorker.addEventListener('message',e=>{
-     const data=e.data||{};
-     if(data.type==='CACHE_HIT')cacheHits++;
-     if(data.type==='NETWORK_READ')networkReads++;
-     $('cache-count').textContent='缓存命中：'+cacheHits;
-     $('network-count').textContent='网络读取：'+networkReads;
-    });
-   }catch(swErr){
-    console.warn('Service Worker 注册失败（可忽略）:',swErr);
-    $('cache-info').style.display='block';
-    $('cache-state').textContent='无缓存（SW 未启用）';
-   }
+   }catch(e){console.warn(e)}
   }
-
-  update('正在准备地图数据...','分片边下边存');
-
+  update('正在准备地图数据...','PMTiles');
   const source=await loadPmtilesSource();
-  if(!source||!source.totalSize){
-   throw new Error('未获得有效的 PMTiles 数据');
-  }
-
-  update('地图数据就绪',formatBytes(source.totalSize),45);
-  setReadyProgress(100,'数据就绪 · '+formatBytes(source.totalSize));
-
-  update('正在注册 PMTiles 协议...','MapLibre Protocol');
-
-  if(typeof pmtiles==='undefined'||!pmtiles.Protocol){
-   throw new Error('pmtiles 库加载失败，请检查网络。');
-  }
-
+  if(!source.totalSize)throw new Error('PMTiles 数据为空');
+  update('正在注册地图协议...','MapLibre');
+  if(!window.pmtiles?.Protocol)throw new Error('pmtiles 库加载失败');
   const protocol=new pmtiles.Protocol({metadata:true});
   maplibregl.addProtocol('pmtiles',protocol.tile);
-
-  update('正在读取 PMTiles 元数据...','Header');
-
   const p=new pmtiles.PMTiles(source);
   protocol.add(p);
-
   const header=await p.getHeader();
-  const center=[header.centerLon,header.centerLat];
-  const minZoom=header.minZoom??0;
-  const maxZoom=header.maxZoom??14;
-  const startZoom=Math.min(Math.max(header.centerZoom??4,minZoom),maxZoom);
-
-  // 读取 vector_layers，只保留文件里真实存在的 source-layer
-  let availableLayers=null;
+  const minZoom=header.minZoom??0,maxZoom=header.maxZoom??14;
+  let style=buildStyle('china');
+  style.layers=style.layers.map(layer=>{
+   const fixed={...layer};
+   if(!Number.isFinite(fixed.maxzoom))delete fixed.maxzoom;
+   if(!Number.isFinite(fixed.minzoom))delete fixed.minzoom;
+   return fixed;
+  });
   try{
    const meta=await p.getMetadata();
    const vl=meta?.vector_layers||meta?.tilestats?.layers||[];
-   if(Array.isArray(vl)&&vl.length){
-    availableLayers=new Set(vl.map(x=>x.id||x.layer||x.name).filter(Boolean));
-    console.log('PMTiles layers:',[...availableLayers]);
+   if(vl.length){
+    const available=new Set(vl.map(x=>x.id||x.layer||x.name).filter(Boolean));
+    style.layers=style.layers.filter(x=>!x['source-layer']||available.has(x['source-layer']));
    }
-  }catch(e){
-   console.warn('无法读取 vector_layers 元数据:',e);
-  }
-
-  update('元数据读取完成',
-   'z'+minZoom+'-'+maxZoom+' · '+center[0].toFixed(2)+', '+center[1].toFixed(2),
-   70
-  );
-
-  update('正在启动 WebGL 地图...','MapLibre GL');
-
-  let style=buildStyle('china');
-  if(availableLayers){
-   style.layers=style.layers.filter(layer=>{
-    if(!layer['source-layer'])return true;
-    const ok=availableLayers.has(layer['source-layer']);
-    if(!ok)console.warn('跳过不存在的图层:',layer['source-layer'],'→',layer.id);
-    return ok;
-   });
-  }
-  // 写入真实缩放范围，保证超出 maxzoom 时正确 overscale，而不是空白
-  if(style.sources&&style.sources.china){
-   style.sources.china.minzoom=minZoom;
-   style.sources.china.maxzoom=maxZoom;
-  }
-
-  // 并行请求：过高容易在快速缩放时被取消，反而出现空白
-  if(typeof maplibregl.setMaxParallelImageRequests==='function'){
-   maplibregl.setMaxParallelImageRequests(20);
-  }
-
+  }catch(e){console.warn(e)}
+  style.sources.china.minzoom=minZoom;
+  style.sources.china.maxzoom=maxZoom;
+  if(maplibregl.setMaxParallelImageRequests)maplibregl.setMaxParallelImageRequests(32);
   map=new maplibregl.Map({
    container:'map',
    style,
-   // 默认看中国中部
-   center:[104.0,35.5],
+   center:[104,35.5],
    zoom:4,
    minZoom:3,
    maxZoom:Math.min(22,maxZoom+2),
-   // 限制在中国及周边（含南海），禁止拖到国外
-   maxBounds:[[72.0,3.0],[136.0,54.5]],
+   maxBounds:[[72,3],[136,54.5]],
    attributionControl:true,
-   fadeDuration:0,
-   maxTileCacheSize:750,
-   refreshExpiredTiles:true,
+   fadeDuration:250,
+   maxTileCacheSize:500,
+   maxTileCacheZoomLevels:5,
+   refreshExpiredTiles:false,
    localIdeographFontFamily:"'Noto Sans SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif"
   });
-
   map.addControl(new maplibregl.NavigationControl(),'bottom-right');
   map.addControl(new maplibregl.ScaleControl(),'bottom-left');
-
   map.on('load',()=>{
    update('地图加载完成','READY',100);
    $('map-info').style.display='block';
-   if($('cache-state').textContent.includes('INITIALIZING')){
-    $('cache-state').textContent='运行中';
-   }
    closeLoading();
   });
-
-  // 缩放/平移结束后强制重绘，避免瓦片卡住不显示
-  let redrawTimer=null;
-  function forceTiles(){
-   clearTimeout(redrawTimer);
-   redrawTimer=setTimeout(()=>{
-    try{
-     map.triggerRepaint();
-     // 触达 source cache 内部更新（兼容快速缩放时被取消的请求）
-     const style=map.getStyle();
-     if(style&&style.sources){
-      for(const id of Object.keys(style.sources)){
-       const cache=map.style?.sourceCaches?.[id];
-       if(cache&&typeof cache.reload==='function'){
-        // 仅在空闲且有缺失瓦片时轻量 reload 代价大，改为 update
-        if(typeof cache.update==='function'){
-         cache.update(map.transform);
-        }
-       }
-      }
-     }
-    }catch(err){
-     console.warn('forceTiles',err);
-    }
-   },50);
-  }
-
-  map.on('zoomend',forceTiles);
-  map.on('moveend',forceTiles);
-  map.on('dragend',forceTiles);
-
-  // 瓦片数据到达立即重绘
-  map.on('sourcedata',e=>{
-   if(e.isSourceLoaded||e.tile){
-    map.triggerRepaint();
-   }
-  });
-
-  map.on('error',e=>{
-   console.error('MapLibre:',e.error||e);
-  });
-
- }catch(e){
-  fail(e);
- }
+  map.on('error',e=>console.error('MapLibre:',e.error||e));
+ }catch(e){fail(e)}
 }
 
 $('fullscreen').onclick=()=>{
- if(!document.fullscreenElement){
-  document.documentElement.requestFullscreen().catch(console.error);
- }else{
-  document.exitFullscreen();
- }
+ if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(console.error);
+ else document.exitFullscreen();
 };
 
 $('clearcache').onclick=async()=>{
- if(!confirm('确定清除本地地图数据（IndexedDB）吗？清除后需重新选择/下载 pmtiles。'))return;
+ if(!confirm('确定清除本地地图数据吗？清除后需要重新下载。'))return;
  try{
   await idbClearAll();
-  cacheHits=0;
-  networkReads=0;
-  if($('cache-count'))$('cache-count').textContent='命中：0';
-  if($('network-count'))$('network-count').textContent='网络：0';
-  if($('cache-state'))$('cache-state').textContent='已清除，请刷新';
-  alert('本地 PMTiles 已从 IndexedDB 删除。刷新页面后可重新导入。');
- }catch(err){
-  alert('清除失败：'+(err&&err.message?err.message:err));
- }
+  alert('缓存已清除，请刷新页面。');
+ }catch(e){alert('清除失败：'+e.message)}
 };
 
 init();
